@@ -299,6 +299,8 @@ body[data-plan="1"] .vc1,body[data-plan="2"] .vc2{border-color:var(--accent);box
 .chk{width:22px;height:22px;min-width:22px;margin-top:1px;border-color:var(--muted)}
 .chk:checked::after{right:0;left:0;top:1px;margin:auto;width:6px;height:12px}
 .chk:checked+label{opacity:1;text-decoration:none;color:var(--muted)}.chk:checked+label b:not(.tdet b){text-decoration:line-through}
+/* buttons go under the text, never beside it */
+.note-it{flex-wrap:wrap}.note-it>label{flex:1 1 0;min-width:0}.note-it>.alnk{flex:0 0 100%;margin-top:4px}
 .pg{scroll-margin-top:120px}
 @media(max-width:840px){
  body{font-size:16px;line-height:1.6;padding-bottom:72px;-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
@@ -333,6 +335,7 @@ body[data-plan="1"] .vc1,body[data-plan="2"] .vc2{border-color:var(--accent);box
  .chk:checked::after{top:2px;width:8px;height:15px;border-width:0 3px 3px 0}
  .task,.pk li,.trow,.note-it{gap:13px}
  .task{padding:14px}.task label,.pk label,.trow label{font-size:16.5px;line-height:1.4;min-height:32px;padding-block:2px}
+ .note-it>.alnk{padding-inline-start:37px}
  .note-it{padding-block:5px}.note-it label{font-size:15px;min-height:32px;padding-block:3px}
  .pk ul{gap:0}.pk li{padding-block:11px;border-top:1px solid var(--line)}.pk li:first-child{border-top:0}
  .tdet,.adet,.psub,.cnote,.fnote,.bnote,.lsub,.hcard p,.dbody p,.acard p,.kpi span,.tprice,.tprice2,.thrs,.hdates{font-size:14.5px;line-height:1.55}
