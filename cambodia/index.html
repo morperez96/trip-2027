@@ -373,10 +373,15 @@ body[data-leg="v"] [data-lg]:not([data-lg~="v"]){display:none!important}
 .clk h2{font-size:16px;font-weight:700;line-height:1.3;margin:0}
 .clk time{display:block;direction:ltr;font-size:clamp(42px,14vw,72px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--accent)}
 .clk span{display:block;font-size:14px;line-height:1.4;color:var(--muted)}
+.clocks.c3{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.c3 .clk{padding:12px 4px}
+.c3 time{font-size:clamp(29px,9.6vw,72px)}
+.c3 .clk span{font-size:13px}
 </style>
-<div class="clocks" id="clocks">
+<div class="clocks c3" id="clocks">
  <div class="clk" data-tz="Asia/Jerusalem"><h2>ישראל</h2><time>--:--</time><span></span></div>
  <div class="clk" data-tz="Asia/Bangkok"><h2>תאילנד</h2><time>--:--</time><span></span></div>
+ <div class="clk" data-tz="Asia/Phnom_Penh"><h2>קמבודיה</h2><time>--:--</time><span></span></div>
 </div>
 <script>
 (function(){
