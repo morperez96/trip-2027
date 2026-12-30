@@ -379,6 +379,28 @@ body[data-leg="v"] [data-lg]:not([data-lg~="v"]){display:none!important}
 
 <section class="pg" id="dash">
 <h1 class="pt">לוח בקרה</h1>
+<style>
+.clocks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:8px 0 13px}
+.clk{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px 8px;text-align:center}
+.clk h2{font-size:16px;font-weight:700;line-height:1.3;margin:0}
+.clk time{display:block;direction:ltr;font-size:clamp(42px,14vw,72px);font-weight:800;line-height:1.1;font-variant-numeric:tabular-nums;color:var(--accent)}
+.clk span{display:block;font-size:14px;line-height:1.4;color:var(--muted)}
+</style>
+<div class="clocks" id="clocks">
+ <div class="clk" data-tz="Asia/Jerusalem"><h2>ישראל</h2><time>--:--</time><span></span></div>
+ <div class="clk" data-tz="Asia/Bangkok"><h2>תאילנד</h2><time>--:--</time><span></span></div>
+</div>
+<script>
+(function(){
+ var cl=[].slice.call(document.querySelectorAll('#clocks .clk')).map(function(c){var z=c.dataset.tz;
+  return {t:c.querySelector('time'),d:c.querySelector('span'),
+   tf:new Intl.DateTimeFormat('he-IL',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),
+   df:new Intl.DateTimeFormat('he-IL',{timeZone:z,weekday:'long',day:'numeric',month:'numeric'})}});
+ function tick(){var n=new Date();cl.forEach(function(c){var t=c.tf.format(n),d=c.df.format(n);
+  if(c.t.textContent!==t)c.t.textContent=t;if(c.d.textContent!==d)c.d.textContent=d})}
+ tick();setInterval(tick,1000);
+})();
+</script>
 <div class="hero"><img class="hbg" src="../img/a/p_railayview.jpg" alt="סירת לונגטייל ליד צוקי ריילאי">
  <div class="cd"><b id="cdn">—</b><span>ימים לנסיעה</span></div>
  <div class="hin"><div class="hkick">יומן הטיול שלנו</div><h2>תאילנד</h2>
