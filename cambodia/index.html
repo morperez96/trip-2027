@@ -377,6 +377,12 @@ body[data-leg="v"] [data-lg]:not([data-lg~="v"]){display:none!important}
 .c3 .clk{padding:12px 4px}
 .c3 time{font-size:clamp(29px,9.6vw,72px)}
 .c3 .clk span{font-size:13px}
+.clk .wx{margin-top:4px;color:var(--ink);font-weight:700}
+.clk .wx b,.clk .wx i{display:block;font-style:normal}
+.clk .wx b{font-size:17px}
+.clk .wx i{font-weight:500}
+.clk .wx i u{display:inline-block;text-decoration:none;margin:0 3px;white-space:nowrap}
+.wxn{font-size:12px;color:var(--muted);margin:-6px 0 13px}.wxn a{color:inherit}
 </style>
 <div class="clocks c3" id="clocks">
  <div class="clk" data-tz="Asia/Jerusalem"><h2>ישראל</h2><time>--:--</time><span></span></div>
@@ -392,6 +398,34 @@ body[data-leg="v"] [data-lg]:not([data-lg~="v"]){display:none!important}
  function tick(){var n=new Date();cl.forEach(function(c){var t=c.tf.format(n),d=c.df.format(n);
   if(c.t.textContent!==t)c.t.textContent=t;if(c.d.textContent!==d)c.d.textContent=d})}
  tick();setInterval(tick,1000);
+})();
+</script>
+<p class="wxn" id="wxn" hidden></p>
+<script>
+(function(){
+ var P={'Asia/Jerusalem':['תל אביב',32.09,34.78],'Asia/Bangkok':['בנגקוק',13.75,100.5],'Asia/Phnom_Penh':['פנום פן',11.56,104.92]};
+ var SAVED=null;
+ var cs=[].slice.call(document.querySelectorAll('#clocks .clk')),note=document.getElementById('wxn');
+ function local(z){var p={};new Intl.DateTimeFormat('en-CA',{timeZone:z,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',hourCycle:'h23'}).formatToParts(new Date()).forEach(function(x){p[x.type]=x.value});return {d:p.year+'-'+p.month+'-'+p.day,h:+p.hour}}
+ function sky(c,day){return c<=1?(day?['☀️','בהיר']:['🌙','בהיר']):c===2?[day?'⛅':'☁️','מעונן חלקית']:c===3?['☁️','מעונן']:c<=48?['🌫️','ערפל']:c<=67||(c>=80&&c<=82)?['🌧️','גשם']:c<=86?['❄️','שלג']:['⛈️','סופה']}
+ function put(c,t,code,day,hi,lo){var e=c.querySelector('.wx');if(!e){e=document.createElement('span');e.className='wx';c.appendChild(e)}
+  var ok=[t,code,hi,lo].every(function(v){return typeof v==='number'});e.hidden=!ok;if(!ok)return false;var s=sky(code,day);
+  e.innerHTML='<b><span style="display:inline;font-size:inherit" role="img" aria-label="'+s[1]+'">'+s[0]+'</span> '+Math.round(t)+'°</b><i>'+P[c.dataset.tz][0]+'</i><i><u>יום '+Math.round(hi)+'°</u><u>לילה '+Math.round(lo)+'°</u></i>';return true}
+ // The night is the coming one, or the present one before 6:00.
+ function night(h,i){return h<6?i:i+1}
+ function say(t){note.innerHTML='מזג אוויר: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a> · '+t;note.hidden=false}
+ function fromSaved(){if(!SAVED)return;var any=false;cs.forEach(function(c){var s=SAVED[c.dataset.tz],l=local(c.dataset.tz),i=Math.round((Date.parse(l.d)-Date.parse(s.d))/864e5);
+   if(put(c,s.t[i*24+l.h],s.c[i*24+l.h],l.h>=6&&l.h<18,s.hi[i],s.lo[night(l.h,i)]))any=true});
+  if(any)say('תחזית לפי שעה, נשמרה ב-'+SAVED['Asia/Jerusalem'].d.split('-').reverse().slice(0,2).join('/'));else note.hidden=true}
+ var last=0;
+ function live(){var z=cs.map(function(c){return P[c.dataset.tz]});
+  fetch('https://api.open-meteo.com/v1/forecast?latitude='+z.map(function(p){return p[1]})+'&longitude='+z.map(function(p){return p[2]})+'&current=temperature_2m,weather_code,is_day&daily=temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto')
+  .then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(a){cs.forEach(function(c,k){var w=a[k],l=local(c.dataset.tz),i=w.daily.time.indexOf(l.d);
+    put(c,w.current.temperature_2m,w.current.weather_code,w.current.is_day===1,w.daily.temperature_2m_max[i],w.daily.temperature_2m_min[night(l.h,i)])});
+   last=Date.now();say('עודכן ב-'+new Date().toLocaleTimeString('he-IL',{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}))})
+  .catch(function(){if(!last)fromSaved()})}
+ function go(){if(SAVED)fromSaved();else live()}
+ go();setInterval(go,9e5);document.addEventListener('visibilitychange',function(){if(!document.hidden&&Date.now()-last>3e5)go()});
 })();
 </script>
 <div class="hero"><img class="hbg" src="../img/hero.jpg" alt="מקדש באיון באנגקור תום">
